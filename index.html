@@ -3,76 +3,341 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Quiz sprawdzający wiedzę o rzucie ukośnym.">
-  <title>Quiz: rzut ukośny</title>
+  <meta name="theme-color" content="#111a3b">
+  <meta name="description" content="Interaktywny quiz o rzucie ukośnym - 12 pytań i natychmiastowe wyjaśnienia.">
+  <title>Rzut ukośny | Interaktywny quiz</title>
   <style>
-    :root{--ink:#17233c;--muted:#596781;--blue:#345be8;--paper:#f3f6fc;--line:#dce4f1}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-    header{padding:2.5rem 1rem;color:white;background:linear-gradient(120deg,#172b60,#4055b0)}
-    header div,main{width:min(100% - 2rem,760px);margin:auto}h1{margin:0;font-size:clamp(2rem,6vw,3.5rem)}header p{color:#e0e6ff}
-    main{padding-block:2rem 4rem}.card{padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 26px #1a2d5a0d}
-    .progress{height:9px;margin:1rem 0 1.5rem;border-radius:20px;background:#e8edf7;overflow:hidden}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
-    .option{display:flex;gap:.7rem;align-items:flex-start;margin:.65rem 0;padding:.8rem;border:1px solid var(--line);border-radius:10px;cursor:pointer}
-    .option:has(input:checked){border-color:var(--blue);background:#f4f6ff}.option input{margin-top:.35rem;accent-color:var(--blue)}
-    button{padding:.7rem 1rem;border:0;border-radius:9px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-    button.secondary{background:#e9eefb;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #ffbf47;outline-offset:3px}
-    .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}.feedback{margin-top:1rem;padding:1rem;border-radius:10px;background:#f2f5fc}.feedback[hidden]{display:none}
-    .muted{color:var(--muted)}.score{font-size:1.3rem;font-weight:750;color:var(--blue)}
+    :root {
+      --navy: #111a3b;
+      --navy-2: #202c61;
+      --ink: #1a2440;
+      --muted: #68738c;
+      --paper: #f4f6fb;
+      --card: #fff;
+      --line: #dde3ef;
+      --blue: #4263eb;
+      --blue-soft: #edf1ff;
+      --green: #16876f;
+      --green-soft: #e8f7f2;
+      --red: #be4b61;
+      --red-soft: #fbeef1;
+      --gold: #f1ad42;
+      --shadow: 0 18px 45px rgba(27, 41, 86, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(66, 99, 235, .09), transparent 28rem),
+        var(--paper);
+      font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .topbar {
+      position: relative;
+      overflow: hidden;
+      min-height: 235px;
+      color: #fff;
+      background: linear-gradient(125deg, var(--navy), var(--navy-2));
+    }
+    .topbar::before, .topbar::after {
+      position: absolute;
+      width: 320px;
+      aspect-ratio: 1;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 50%;
+      content: "";
+    }
+    .topbar::before { right: -70px; top: -150px; box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 68px rgba(255,255,255,.018); }
+    .topbar::after { left: 18%; bottom: -290px; }
+    .wrap { width: min(900px, calc(100% - 32px)); margin-inline: auto; }
+    .topbar-content { position: relative; z-index: 1; padding-block: 54px 64px; }
+    .eyebrow { margin: 0 0 8px; color: #aab9ff; font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 650px; margin-bottom: 10px; font-size: clamp(2.5rem, 8vw, 4.6rem); line-height: 1; letter-spacing: -.055em; }
+    .subtitle { max-width: 620px; margin: 0; color: #ccd5ff; }
+    main { position: relative; z-index: 2; margin-top: -34px; padding-bottom: 64px; }
+    .quiz-card { overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+    .quiz-header { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+    .counter { color: var(--muted); font-size: .86rem; font-weight: 750; }
+    .counter strong { color: var(--ink); }
+    .progress-track { height: 7px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: #edf0f7; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #8e72e6); transition: width .35s ease; }
+    .score-mini { min-width: 74px; text-align: right; color: var(--muted); font-size: .82rem; }
+    .score-mini strong { display: block; color: var(--blue); font-size: 1.25rem; }
+    .question-body { min-height: 410px; padding: clamp(22px, 5vw, 42px); }
+    .question-type { display: inline-flex; margin-bottom: 12px; padding: 5px 9px; border-radius: 99px; color: var(--blue); background: var(--blue-soft); font-size: .72rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    h2 { max-width: 720px; margin-bottom: 22px; font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.25; letter-spacing: -.025em; }
+    .answers { display: grid; gap: 9px; border: 0; margin: 0; padding: 0; }
+    .answer {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .answer:hover { transform: translateX(3px); border-color: #abb7db; }
+    .answer:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+    .answer input { flex: 0 0 auto; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--blue); }
+    .tf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8f9fc;
+    }
+    .feedback.correct { border-color: #acdacf; color: #125d50; background: var(--green-soft); }
+    .feedback.incorrect { border-color: #ecc1c9; color: #853647; background: var(--red-soft); }
+    .feedback-title { display: block; margin-bottom: 2px; }
+    [hidden] { display: none !important; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 20px; }
+    .button-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      min-height: 46px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    button.secondary { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+    .number-input { width: 180px; max-width: 100%; height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+    .result { min-height: 410px; padding: clamp(28px, 7vw, 62px); text-align: center; }
+    .result-ring {
+      display: grid;
+      width: 150px;
+      aspect-ratio: 1;
+      place-content: center;
+      margin: 0 auto 22px;
+      border: 12px solid #e8ecfa;
+      border-radius: 50%;
+      color: var(--blue);
+      background: #fff;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .result-ring strong { display: block; font-size: 2.5rem; line-height: 1; }
+    .result-ring span { color: var(--muted); font-size: .78rem; }
+    .result h2 { max-width: none; margin-bottom: 8px; }
+    .result p { max-width: 560px; margin-inline: auto; color: var(--muted); }
+    .result .actions { justify-content: center; margin-top: 24px; }
+    .restart-btn { border: 0; color: #fff; background: var(--blue); }
+    @media (max-width: 600px) {
+      .topbar { min-height: 210px; }
+      .topbar-content { padding-block: 42px 52px; }
+      h1 { font-size: clamp(2.45rem, 14vw, 3.5rem); }
+      .wrap { width: min(900px, calc(100% - 20px)); }
+      .quiz-header { padding: 14px 16px; }
+      .question-body { min-height: 390px; padding: 20px 16px; }
+      .tf-grid { grid-template-columns: 1fr; }
+      .actions { align-items: stretch; }
+      .button-group { width: 100%; }
+      .button-group button { flex: 1; }
+      .answer:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
-  <header><div><h1>Quiz: rzut ukośny</h1><p>Sprawdź, co wiesz o składowych prędkości, grawitacji i torze ruchu.</p></div></header>
-  <main><section class="card" aria-live="polite">
-    <div id="quiz">
-      <div id="counter" class="muted"></div><div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
-      <h2 id="question"></h2><form id="answers"></form>
-      <div class="feedback" id="feedback" hidden></div>
-      <div class="actions"><button id="check" type="button">Sprawdź odpowiedź</button><button id="next" type="button" hidden>Następne pytanie</button><button id="reset" class="secondary" type="button">Reset quizu</button></div>
-    </div><div id="result" hidden></div>
-  </section></main>
+  <header class="topbar">
+    <div class="wrap topbar-content">
+      <p class="eyebrow">Laboratorium fizyki</p>
+      <h1>Rzut ukośny</h1>
+      <p class="subtitle">12 pytań, różne typy odpowiedzi i natychmiastowe wyjaśnienia.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="quiz-card" aria-live="polite">
+      <div id="quiz">
+        <div class="quiz-header">
+          <div>
+            <div class="counter" id="counter"></div>
+            <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress"></div></div>
+          </div>
+          <div class="score-mini">Punkty<strong id="points">0</strong></div>
+        </div>
+        <div class="question-body">
+          <span class="question-type" id="question-type"></span>
+          <h2 id="question"></h2>
+          <form class="answers" id="answers"></form>
+          <div class="feedback" id="feedback" hidden></div>
+          <div class="actions">
+            <button class="secondary" id="reset" type="button">Zacznij od nowa</button>
+            <div class="button-group">
+              <button id="check" type="button">Sprawdź odpowiedź</button>
+              <button id="next" type="button" hidden>Następne pytanie</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" id="result" hidden>
+        <div class="result-ring"><strong id="final-score"></strong><span>punktów</span></div>
+        <h2 id="result-title">Quiz ukończony</h2>
+        <p id="result-message"></p>
+        <div class="actions"><button class="restart-btn" id="restart" type="button">Rozwiąż ponownie</button></div>
+      </div>
+    </section>
+  </main>
+
   <script>
     (() => {
-      const questions=[
-        {q:"Jaki kształt ma tor rzutu ukośnego bez oporu powietrza?",a:["Okrąg","Parabola","Linia prosta"],correct:1,why:"Stała składowa pozioma i jednostajne przyspieszenie pionowe tworzą tor paraboliczny."},
-        {q:"Jak zachowuje się pozioma składowa prędkości w idealnym modelu?",a:["Jest stała","Rośnie z czasem","Maleje do zera"],correct:0,why:"Nie ma poziomej siły, więc poziome przyspieszenie wynosi zero."},
-        {q:"W którą stronę działa przyspieszenie grawitacyjne?",a:["Poziomo do przodu","Pionowo w dół","Zawsze zgodnie z ruchem"],correct:1,why:"Przyspieszenie grawitacyjne jest skierowane ku Ziemi, niezależnie od kierunku ruchu."},
-        {q:"Co dzieje się z pionową składową prędkości podczas wznoszenia?",a:["Zwiększa się","Zmniejsza się","Pozostaje stała"],correct:1,why:"Grawitacja zmniejsza prędkość pionową aż do zera w najwyższym punkcie."},
-        {q:"Dla jakiego kąta zasięg jest największy przy starcie i lądowaniu na tej samej wysokości?",a:["30°","45°","75°"],correct:1,why:"W idealnym modelu zasięg jest proporcjonalny do sin(2α), który osiąga maksimum dla α = 45°."},
-        {q:"Co dzieje się z pionową prędkością w najwyższym punkcie toru?",a:["Jest równa zero","Jest największa","Jest równa g"],correct:0,why:"W najwyższym punkcie ruchu chwilowo zanika składowa pionowa; pozioma nadal istnieje."}
+      const questions = [
+        { type: "Jednokrotny wybór", format: "radio", q: "Jaki kształt ma tor rzutu ukośnego bez oporu powietrza?", a: ["Okrąg", "Parabola", "Linia prosta", "Hiperbola"], correct: ["1"], why: "Stała składowa pozioma i jednostajne przyspieszenie pionowe tworzą tor paraboliczny." },
+        { type: "Prawda / fałsz", format: "tf", q: "Pozioma składowa prędkości jest stała w idealnym modelu rzutu.", a: ["Prawda", "Fałsz"], correct: ["0"], why: "Przy braku oporu powietrza nie działa pozioma siła, więc pozioma składowa prędkości pozostaje stała." },
+        { type: "Jednokrotny wybór", format: "radio", q: "W którą stronę skierowane jest przyspieszenie grawitacyjne?", a: ["Poziomo do przodu", "Pionowo w dół", "Zawsze zgodnie z ruchem", "Pionowo do góry"], correct: ["1"], why: "Przyspieszenie grawitacyjne jest skierowane ku Ziemi, niezależnie od kierunku ruchu." },
+        { type: "Wielokrotny wybór", format: "checkbox", q: "Które wielkości pozostają stałe w idealnym rzucie ukośnym?", a: ["Pozioma składowa prędkości", "Przyspieszenie pionowe", "Pionowa składowa prędkości", "Przyspieszenie poziome"], correct: ["0", "1", "3"], why: "Stałe są pozioma składowa prędkości, przyspieszenie pionowe g oraz przyspieszenie poziome równe zero." },
+        { type: "Jednokrotny wybór", format: "radio", q: "Dla starcie i lądowania na tej samej wysokości największy zasięg daje kąt:", a: ["30°", "45°", "60°", "90°"], correct: ["1"], why: "Zasięg jest proporcjonalny do sin(2α), a maksimum tej funkcji występuje dla α = 45°." },
+        { type: "Prawda / fałsz", format: "tf", q: "W najwyższym punkcie toru zarówno pozioma, jak i pionowa składowa prędkości są równe zero.", a: ["Prawda", "Fałsz"], correct: ["1"], why: "Pionowa składowa ma wartość zero, lecz pozioma składowa prędkości nadal istnieje." },
+        { type: "Jednokrotny wybór", format: "radio", q: "Który wzór opisuje poziome położenie w idealnym rzucie ukośnym?", a: ["x = v₀ cosα · t", "x = v₀ sinα · t − ½gt²", "x = v₀ sinα · t", "x = ½gt²"], correct: ["0"], why: "Położenie poziome jest iloczynem składowej poziomej prędkości i czasu." },
+        { type: "Liczenie", format: "number", q: "Ciało spada swobodnie z wysokości. Po ilu sekundach spadnie z 45 m? Przyjmij g = 10 m/s² i wpisz liczbę.", a: null, correct: ["3"], why: "Z równania h = ½gt² mamy t = √(2h/g) = √9 = 3 s." },
+        { type: "Wielokrotny wybór", format: "checkbox", q: "Które informacje są potrzebne do pełnego opisania rzutu ukośnego w modelu bez oporu?", a: ["Kąt rzutu", "Wartość prędkości początkowej", "Kolor obiektu", "Położenie początkowe"], correct: ["0", "1", "3"], why: "Niezbędne są warunki początkowe: położenie, prędkość początkowa i jej kierunek." },
+        { type: "Prawda / fałsz", format: "tf", q: "W czasie opadania po osiągnięciu wysokości maksymalnej pionowa składowa prędkości zwiększa się co do wartości.", a: ["Prawda", "Fałsz"], correct: ["0"], why: "Po zmianie kierunku ruchu prędkość pionowa w dół rośnie na skutek przyspieszenia g." },
+        { type: "Jednokrotny wybór", format: "radio", q: "Co dzieje się z składową pionową prędkości podczas wznoszenia?", a: ["Zwiększa się", "Zmniejsza się", "Nie zmienia się", "Od razu staje się zerem"], correct: ["1"], why: "Grawitacja przeciwstawia się ruchowi w górę i stopniowo zmniejsza składową pionową prędkości." },
+        { type: "Liczenie", format: "number", q: "Ciało zostaje rzucone poziomo z wysokości 20 m z prędkością 10 m/s. Ile czasu trwa lot? Przyjmij g = 10 m/s².", a: null, correct: ["2"], why: "Czas lotu zależy od wysokości: t = √(2h/g) = √4 = 2 s." }
       ];
-      let index=0,score=0,locked=false;
-      const $=(id)=>document.getElementById(id);
-      function show(){
-        locked=false;const item=questions[index];
-        $("counter").textContent=`Pytanie ${index+1} z ${questions.length}`;
-        $("bar").style.width=`${index/questions.length*100}%`;
-        $("question").textContent=item.q;$("answers").replaceChildren();
-        item.a.forEach((text,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="radio";input.name="answer";input.value=i;input.required=true;const span=document.createElement("span");span.textContent=text;label.append(input,span);$("answers").append(label);});
-        $("feedback").hidden=true;$("check").hidden=false;$("next").hidden=true;
+
+      let index = 0;
+      let score = 0;
+      let locked = false;
+      const $ = id => document.getElementById(id);
+
+      function showQuestion() {
+        locked = false;
+        const item = questions[index];
+        $("counter").innerHTML = `<strong>Pytanie ${index + 1}</strong> z ${questions.length}`;
+        $("progress").style.width = `${(index / questions.length) * 100}%`;
+        $("points").textContent = score;
+        $("question-type").textContent = item.type;
+        $("question").textContent = item.q;
+        $("answers").replaceChildren();
+
+        if (item.format === "number") {
+          const input = document.createElement("input");
+          input.type = "number";
+          input.step = "any";
+          input.className = "number-input";
+          input.name = "answer";
+          input.id = "numeric-answer";
+          input.placeholder = "Wpisz wynik";
+          input.setAttribute("aria-label", "Odpowiedź liczbową");
+          $("answers").append(input);
+        } else {
+          $("answers").classList.toggle("tf-grid", item.format === "tf");
+          item.a.forEach((text, i) => {
+            const label = document.createElement("label");
+            label.className = "answer";
+            const input = document.createElement("input");
+            input.type = item.format === "checkbox" ? "checkbox" : "radio";
+            input.name = "answer";
+            input.value = i;
+            const span = document.createElement("span");
+            span.textContent = text;
+            label.append(input, span);
+            $("answers").append(label);
+          });
+        }
+
+        $("feedback").hidden = true;
+        $("feedback").className = "feedback";
+        $("feedback").textContent = "";
+        $("check").hidden = false;
+        $("next").hidden = true;
+        $("next").textContent = index === questions.length - 1 ? "Zobacz wynik" : "Następne pytanie";
       }
-      $("check").addEventListener("click",()=>{
-        if(locked)return;const chosen=$("answers").querySelector("input:checked");
-        if(!chosen){$("feedback").hidden=false;$("feedback").textContent="Wybierz odpowiedź przed sprawdzeniem.";return;}
-        locked=true;const item=questions[index],correct=Number(chosen.value)===item.correct;
-        if(correct)score++;
-        $("feedback").hidden=false;$("feedback").replaceChildren();
-        const title=document.createElement("strong");title.textContent=correct?"Dobrze! ":"Jeszcze raz przemyśl. ";
-        const explanation=document.createElement("span");explanation.textContent=item.why;$("feedback").append(title,explanation);
-        $("check").hidden=true;$("next").hidden=false;$("next").textContent=index===questions.length-1?"Zobacz wynik":"Następne pytanie";
-        $("bar").style.width=`${(index+1)/questions.length*100}%`;
-      });
-      $("next").addEventListener("click",()=>{
+
+      function checkAnswer() {
+        if (locked) return;
+        const item = questions[index];
+        let chosen = [];
+
+        if (item.format === "number") {
+          const input = $("numeric-answer");
+          if (input.value.trim() === "") {
+            showPrompt("Wpisz odpowiedź przed sprawdzeniem.");
+            return;
+          }
+          chosen = [String(Number(input.value))];
+        } else {
+          chosen = [...$("answers").querySelectorAll("input:checked")].map(input => input.value);
+          if (chosen.length === 0) {
+            showPrompt("Wybierz odpowiedź przed sprawdzeniem.");
+            return;
+          }
+        }
+
+        locked = true;
+        const sortedChosen = [...chosen].sort();
+        const sortedCorrect = [...item.correct].sort();
+        const correct = sortedChosen.length === sortedCorrect.length &&
+          sortedChosen.every((value, i) => value === sortedCorrect[i]);
+
+        if (correct) score++;
+        $("points").textContent = score;
+        $("feedback").hidden = false;
+        $("feedback").className = `feedback ${correct ? "correct" : "incorrect"}`;
+        $("feedback").replaceChildren();
+        const title = document.createElement("strong");
+        title.className = "feedback-title";
+        title.textContent = correct ? "Dobra odpowiedź!" : "To nie jest pełna lub poprawna odpowiedź.";
+        const explanation = document.createElement("span");
+        explanation.textContent = item.why;
+        $("feedback").append(title, explanation);
+
+        $("check").hidden = true;
+        $("next").hidden = false;
+        $("progress").style.width = `${((index + 1) / questions.length) * 100}%`;
+      }
+
+      function showPrompt(message) {
+        $("feedback").hidden = false;
+        $("feedback").className = "feedback";
+        $("feedback").textContent = message;
+      }
+
+      function nextQuestion() {
         index++;
-        if(index<questions.length){show();return;}
-        $("quiz").hidden=true;$("result").hidden=false;
-        const heading=document.createElement("h2");heading.textContent="Quiz ukończony";
-        const scoreText=document.createElement("p");scoreText.className="score";scoreText.textContent=`Twój wynik: ${score} / ${questions.length}`;
-        const note=document.createElement("p");note.className="muted";note.textContent=score===questions.length?"Świetna robota — opanowano wszystkie zagadnienia.":"Przejrzyj wyjaśnienia i spróbuj ponownie.";
-        const reset=document.createElement("button");reset.type="button";reset.textContent="Rozwiąż ponownie";reset.addEventListener("click",restart);
-        $("result").replaceChildren(heading,scoreText,note,reset);
-      });
-      function restart(){index=0;score=0;$("quiz").hidden=false;$("result").hidden=true;show();}
-      $("reset").addEventListener("click",restart);show();
+        if (index < questions.length) {
+          showQuestion();
+          return;
+        }
+
+        $("quiz").hidden = true;
+        $("result").hidden = false;
+        $("progress").style.width = "100%";
+        $("final-score").textContent = `${score}/${questions.length}`;
+
+        const percent = score / questions.length;
+        $("result-title").textContent = percent === 1 ? "Wszystko trafione!" : percent >= .75 ? "Bardzo dobry wynik!" : percent >= .5 ? "Dobry początek!" : "Warto powtórzyć teorię";
+        $("result-message").textContent = percent >= .75
+          ? "Świetnie znasz zasady rzutu ukośnego. Możesz przejść do trudniejszych problemów."
+          : "Przejrzyj wyjaśnienia i spróbuj ponownie - każdy powtórzony test utrwala schematy.";
+      }
+
+      function restart() {
+        index = 0;
+        score = 0;
+        $("quiz").hidden = false;
+        $("result").hidden = true;
+        showQuestion();
+      }
+
+      $("check").addEventListener("click", checkAnswer);
+      $("next").addEventListener("click", nextQuestion);
+      $("reset").addEventListener("click", restart);
+      $("restart").addEventListener("click", restart);
+      showQuestion();
     })();
   </script>
 </body>

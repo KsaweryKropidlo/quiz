@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Quiz sprawdzający wiedzę o rzucie ukośnym.">
+  <title>Quiz: rzut ukośny</title>
+  <style>
+    :root{--ink:#17233c;--muted:#596781;--blue:#345be8;--paper:#f3f6fc;--line:#dce4f1}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+    header{padding:2.5rem 1rem;color:white;background:linear-gradient(120deg,#172b60,#4055b0)}
+    header div,main{width:min(100% - 2rem,760px);margin:auto}h1{margin:0;font-size:clamp(2rem,6vw,3.5rem)}header p{color:#e0e6ff}
+    main{padding-block:2rem 4rem}.card{padding:clamp(1.2rem,4vw,2rem);border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 26px #1a2d5a0d}
+    .progress{height:9px;margin:1rem 0 1.5rem;border-radius:20px;background:#e8edf7;overflow:hidden}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+    .option{display:flex;gap:.7rem;align-items:flex-start;margin:.65rem 0;padding:.8rem;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+    .option:has(input:checked){border-color:var(--blue);background:#f4f6ff}.option input{margin-top:.35rem;accent-color:var(--blue)}
+    button{padding:.7rem 1rem;border:0;border-radius:9px;background:var(--blue);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+    button.secondary{background:#e9eefb;color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid #ffbf47;outline-offset:3px}
+    .actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}.feedback{margin-top:1rem;padding:1rem;border-radius:10px;background:#f2f5fc}.feedback[hidden]{display:none}
+    .muted{color:var(--muted)}.score{font-size:1.3rem;font-weight:750;color:var(--blue)}
+  </style>
+</head>
+<body>
+  <header><div><h1>Quiz: rzut ukośny</h1><p>Sprawdź, co wiesz o składowych prędkości, grawitacji i torze ruchu.</p></div></header>
+  <main><section class="card" aria-live="polite">
+    <div id="quiz">
+      <div id="counter" class="muted"></div><div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+      <h2 id="question"></h2><form id="answers"></form>
+      <div class="feedback" id="feedback" hidden></div>
+      <div class="actions"><button id="check" type="button">Sprawdź odpowiedź</button><button id="next" type="button" hidden>Następne pytanie</button><button id="reset" class="secondary" type="button">Reset quizu</button></div>
+    </div><div id="result" hidden></div>
+  </section></main>
+  <script>
+    (() => {
+      const questions=[
+        {q:"Jaki kształt ma tor rzutu ukośnego bez oporu powietrza?",a:["Okrąg","Parabola","Linia prosta"],correct:1,why:"Stała składowa pozioma i jednostajne przyspieszenie pionowe tworzą tor paraboliczny."},
+        {q:"Jak zachowuje się pozioma składowa prędkości w idealnym modelu?",a:["Jest stała","Rośnie z czasem","Maleje do zera"],correct:0,why:"Nie ma poziomej siły, więc poziome przyspieszenie wynosi zero."},
+        {q:"W którą stronę działa przyspieszenie grawitacyjne?",a:["Poziomo do przodu","Pionowo w dół","Zawsze zgodnie z ruchem"],correct:1,why:"Przyspieszenie grawitacyjne jest skierowane ku Ziemi, niezależnie od kierunku ruchu."},
+        {q:"Co dzieje się z pionową składową prędkości podczas wznoszenia?",a:["Zwiększa się","Zmniejsza się","Pozostaje stała"],correct:1,why:"Grawitacja zmniejsza prędkość pionową aż do zera w najwyższym punkcie."},
+        {q:"Dla jakiego kąta zasięg jest największy przy starcie i lądowaniu na tej samej wysokości?",a:["30°","45°","75°"],correct:1,why:"W idealnym modelu zasięg jest proporcjonalny do sin(2α), który osiąga maksimum dla α = 45°."},
+        {q:"Co dzieje się z pionową prędkością w najwyższym punkcie toru?",a:["Jest równa zero","Jest największa","Jest równa g"],correct:0,why:"W najwyższym punkcie ruchu chwilowo zanika składowa pionowa; pozioma nadal istnieje."}
+      ];
+      let index=0,score=0,locked=false;
+      const $=(id)=>document.getElementById(id);
+      function show(){
+        locked=false;const item=questions[index];
+        $("counter").textContent=`Pytanie ${index+1} z ${questions.length}`;
+        $("bar").style.width=`${index/questions.length*100}%`;
+        $("question").textContent=item.q;$("answers").replaceChildren();
+        item.a.forEach((text,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="radio";input.name="answer";input.value=i;input.required=true;const span=document.createElement("span");span.textContent=text;label.append(input,span);$("answers").append(label);});
+        $("feedback").hidden=true;$("check").hidden=false;$("next").hidden=true;
+      }
+      $("check").addEventListener("click",()=>{
+        if(locked)return;const chosen=$("answers").querySelector("input:checked");
+        if(!chosen){$("feedback").hidden=false;$("feedback").textContent="Wybierz odpowiedź przed sprawdzeniem.";return;}
+        locked=true;const item=questions[index],correct=Number(chosen.value)===item.correct;
+        if(correct)score++;
+        $("feedback").hidden=false;$("feedback").replaceChildren();
+        const title=document.createElement("strong");title.textContent=correct?"Dobrze! ":"Jeszcze raz przemyśl. ";
+        const explanation=document.createElement("span");explanation.textContent=item.why;$("feedback").append(title,explanation);
+        $("check").hidden=true;$("next").hidden=false;$("next").textContent=index===questions.length-1?"Zobacz wynik":"Następne pytanie";
+        $("bar").style.width=`${(index+1)/questions.length*100}%`;
+      });
+      $("next").addEventListener("click",()=>{
+        index++;
+        if(index<questions.length){show();return;}
+        $("quiz").hidden=true;$("result").hidden=false;
+        const heading=document.createElement("h2");heading.textContent="Quiz ukończony";
+        const scoreText=document.createElement("p");scoreText.className="score";scoreText.textContent=`Twój wynik: ${score} / ${questions.length}`;
+        const note=document.createElement("p");note.className="muted";note.textContent=score===questions.length?"Świetna robota — opanowano wszystkie zagadnienia.":"Przejrzyj wyjaśnienia i spróbuj ponownie.";
+        const reset=document.createElement("button");reset.type="button";reset.textContent="Rozwiąż ponownie";reset.addEventListener("click",restart);
+        $("result").replaceChildren(heading,scoreText,note,reset);
+      });
+      function restart(){index=0;score=0;$("quiz").hidden=false;$("result").hidden=true;show();}
+      $("reset").addEventListener("click",restart);show();
+    })();
+  </script>
+</body>
+</html>
